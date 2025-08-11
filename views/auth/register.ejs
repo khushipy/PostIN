@@ -1,0 +1,153 @@
+<%- include('../partials/head', { title: 'Create an Account - BlogApp' }) %>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title">Create an Account</h1>
+            <p class="auth-subtitle">Join our community today</p>
+        </div>
+        
+        <form action="/auth/register" method="POST" class="auth-form" id="registerForm" novalidate>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            class="form-control <%= errors && errors.find(e => e.param === 'username') ? 'is-invalid' : '' %>" 
+                            value="<%= typeof username !== 'undefined' ? username : '' %>" 
+                            required
+                            minlength="3"
+                            maxlength="30"
+                        >
+                        <% if (errors && errors.find(e => e.param === 'username')) { %>
+                            <div class="invalid-feedback">
+                                <%= errors.find(e => e.param === 'username').msg %>
+                            </div>
+                        <% } %>
+                        <small class="form-text text-muted">3-30 characters, letters and numbers only</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-control <%= errors && errors.find(e => e.param === 'email') ? 'is-invalid' : '' %>" 
+                            value="<%= typeof email !== 'undefined' ? email : '' %>" 
+                            required
+                        >
+                        <% if (errors && errors.find(e => e.param === 'email')) { %>
+                            <div class="invalid-feedback">
+                                <%= errors.find(e => e.param === 'email').msg %>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-control <%= errors && errors.find(e => e.param === 'password') ? 'is-invalid' : '' %>" 
+                                required
+                                minlength="8"
+                            >
+                            <div class="input-group-append">
+                                <button class="btn btn-outline-secondary toggle-password" type="button">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <% if (errors && errors.find(e => e.param === 'password')) { %>
+                            <div class="invalid-feedback d-block">
+                                <%= errors.find(e => e.param === 'password').msg %>
+                            </div>
+                        <% } %>
+                        <small class="form-text text-muted">At least 8 characters, with uppercase, lowercase, number, and special character</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="passwordConfirm" class="form-label">Confirm Password</label>
+                        <div class="input-group">
+                            <input 
+                                type="password" 
+                                id="passwordConfirm" 
+                                name="passwordConfirm" 
+                                class="form-control <%= errors && errors.find(e => e.param === 'passwordConfirm') ? 'is-invalid' : '' %>" 
+                                required
+                                data-match="#password"
+                                data-match-error="Passwords don't match"
+                            >
+                            <div class="input-group-append">
+                                <button class="btn btn-outline-secondary toggle-password" type="button">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <% if (errors && errors.find(e => e.param === 'passwordConfirm')) { %>
+                            <div class="invalid-feedback d-block">
+                                <%= errors.find(e => e.param === 'passwordConfirm').msg %>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group form-check">
+                <input 
+                    type="checkbox" 
+                    class="form-check-input <%= errors && errors.find(e => e.param === 'terms') ? 'is-invalid' : '' %>" 
+                    id="terms" 
+                    name="terms" 
+                    required
+                >
+                <label class="form-check-label" for="terms">
+                    I agree to the <a href="/terms" target="_blank">Terms of Service</a> and 
+                    <a href="/privacy" target="_blank">Privacy Policy</a>
+                </label>
+                <% if (errors && errors.find(e => e.param === 'terms')) { %>
+                    <div class="invalid-feedback d-block">
+                        <%= errors.find(e => e.param === 'terms').msg %>
+                    </div>
+                <% } %>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+            
+            <div class="text-center mt-3">
+                <p class="mb-0">Already have an account? <a href="/auth/login">Sign in</a></p>
+            </div>
+        </form>
+        
+        <div class="auth-divider">
+            <span>or sign up with</span>
+        </div>
+        
+        <div class="social-login">
+            <a href="/auth/google" class="btn btn-outline-danger btn-social">
+                <i class="fab fa-google"></i> Google
+            </a>
+            <a href="/auth/github" class="btn btn-outline-dark btn-social">
+                <i class="fab fa-github"></i> GitHub
+            </a>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/scripts', { 
+    scripts: ['/js/auth.js', '/js/password-validator.js'] 
+}) %>

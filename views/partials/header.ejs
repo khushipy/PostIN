@@ -1,0 +1,50 @@
+<header class="header">
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <a href="/" class="logo">BlogApp</a>
+        </div>
+        
+        <div class="navbar-links" id="navbar-links">
+            <a href="/" class="nav-link <%= path === '/' ? 'active' : '' %>">
+                <i class="fas fa-home"></i> Home
+            </a>
+            
+            <% if (locals.user) { %>
+                <a href="/posts/new" class="nav-link <%= path === '/posts/new' ? 'active' : '' %>">
+                    <i class="fas fa-plus"></i> New Post
+                </a>
+                
+                <div class="dropdown">
+                    <button class="dropdown-toggle" id="userDropdown">
+                        <img src="<%= user.avatar || '/img/default-avatar.png' %>" alt="<%= user.username %>" class="avatar-sm">
+                        <span><%= user.username %></span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-menu" id="userDropdownMenu">
+                        <a href="/users/<%= user._id %>" class="dropdown-item">
+                            <i class="fas fa-user"></i> Profile
+                        </a>
+                        <a href="/users/settings" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/auth/logout" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            <% } else { %>
+                <a href="/auth/login" class="nav-link <%= path === '/auth/login' ? 'active' : '' %>">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+                <a href="/auth/register" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> Sign Up
+                </a>
+            <% } %>
+        </div>
+        
+        <button class="navbar-toggler" id="navbar-toggler">
+            <i class="fas fa-bars"></i>
+        </button>
+    </nav>
+</header>

@@ -1,0 +1,336 @@
+<%- include('../partials/head', { 
+    title: 'Account Settings',
+    scripts: ['/js/settings.js']
+}) %>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-tabs mb-4" id="settingsTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link" href="/settings/profile">
+                        <i class="fas fa-user-edit me-1"></i> Profile
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link active" href="/settings/account">
+                        <i class="fas fa-cog me-1"></i> Account
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link" href="/settings/security">
+                        <i class="fas fa-shield-alt me-1"></i> Security
+                    </a>
+                </li>
+                <li class="nav-item ms-auto">
+                    <a href="/settings/delete-account" class="nav-link text-danger">
+                        <i class="fas fa-user-times me-1"></i> Delete Account
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Account Settings Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h1 class="h4 mb-0">
+                        <i class="fas fa-cog me-2"></i>Account Settings
+                    </h1>
+                </div>
+                <div class="card-body">
+                    <!-- Email Update Form -->
+                    <form id="emailForm" action="/settings/account/email" method="POST" class="mb-5 pb-4 border-bottom">
+                        <h5 class="mb-3">
+                            <i class="fas fa-envelope me-2"></i>Email Address
+                        </h5>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Your current email address is <strong><%= user.email %></strong>.
+                            <% if (!user.isEmailVerified) { %>
+                                <span class="text-warning">(Not verified)</span>
+                                <a href="/verify-email" class="alert-link ms-2">Verify now</a>
+                            <% } %>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="newEmail" class="form-label">New Email Address</label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   id="newEmail" 
+                                   name="email" 
+                                   placeholder="Enter new email address">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="currentPasswordEmail" class="form-label">Current Password</label>
+                            <input type="password" 
+                                   class="form-control" 
+                                   id="currentPasswordEmail" 
+                                   name="currentPassword" 
+                                   placeholder="Enter your current password"
+                                   required>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="far fa-save me-1"></i> Update Email
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Password Update Form -->
+                    <form id="passwordForm" action="/settings/account/password" method="POST" class="mb-5 pb-4 border-bottom">
+                        <h5 class="mb-3">
+                            <i class="fas fa-key me-2"></i>Change Password
+                        </h5>
+                        
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">Current Password</label>
+                            <div class="input-group">
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="currentPassword" 
+                                       name="currentPassword" 
+                                       placeholder="Enter current password"
+                                       required>
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="currentPassword">
+                                    <i class="far fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">New Password</label>
+                            <div class="input-group">
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="newPassword" 
+                                       name="newPassword" 
+                                       placeholder="Enter new password"
+                                       required>
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="newPassword">
+                                    <i class="far fa-eye"></i>
+                                </button>
+                            </div>
+                            <div id="passwordHelp" class="form-text">
+                                Password must be at least 8 characters long and include at least one uppercase letter, one number, and one special character.
+                            </div>
+                            <div class="progress mt-2" style="height: 5px;">
+                                <div id="passwordStrength" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                            <div class="input-group">
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="confirmPassword" 
+                                       name="confirmPassword" 
+                                       placeholder="Confirm new password"
+                                       required>
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="confirmPassword">
+                                    <i class="far fa-eye"></i>
+                                </button>
+                            </div>
+                            <div id="passwordMatch" class="invalid-feedback">
+                                Passwords do not match.
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-key me-1"></i> Change Password
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Account Preferences -->
+                    <div class="mb-4">
+                        <h5 class="mb-3">
+                            <i class="fas fa-bell me-2"></i>Email Notifications
+                        </h5>
+                        
+                        <form id="notificationsForm" action="/settings/account/notifications" method="POST">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       id="emailNotifications" 
+                                       name="emailNotifications"
+                                       <%= user.preferences?.emailNotifications ? 'checked' : '' %>>
+                                <label class="form-check-label" for="emailNotifications">
+                                    Receive email notifications
+                                </label>
+                                <div class="form-text">Get important updates about your account and activity.</div>
+                            </div>
+                            
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       id="newsletter" 
+                                       name="newsletter"
+                                       <%= user.preferences?.newsletter ? 'checked' : '' %>>
+                                <label class="form-check-label" for="newsletter">
+                                    Subscribe to newsletter
+                                </label>
+                                <div class="form-text">Get the latest news and updates from our team.</div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-outline-primary">
+                                    <i class="far fa-save me-1"></i> Save Preferences
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/scripts') %>
+
+<script>
+// Initialize tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+
+// Toggle password visibility
+document.querySelectorAll('.toggle-password').forEach(button => {
+    button.addEventListener('click', function() {
+        const targetId = this.getAttribute('data-target');
+        const input = document.getElementById(targetId);
+        const icon = this.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+});
+
+// Password strength meter
+const newPassword = document.getElementById('newPassword');
+const confirmPassword = document.getElementById('confirmPassword');
+const passwordStrength = document.getElementById('passwordStrength');
+
+if (newPassword) {
+    newPassword.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+        
+        // Length check
+        if (password.length >= 8) strength += 20;
+        
+        // Contains uppercase
+        if (/[A-Z]/.test(password)) strength += 20;
+        
+        // Contains lowercase
+        if (/[a-z]/.test(password)) strength += 20;
+        
+        // Contains number
+        if (/[0-9]/.test(password)) strength += 20;
+        
+        // Contains special character
+        if (/[^A-Za-z0-9]/.test(password)) strength += 20;
+        
+        // Update progress bar
+        passwordStrength.style.width = strength + '%';
+        
+        // Update color based on strength
+        if (strength < 40) {
+            passwordStrength.className = 'progress-bar bg-danger';
+        } else if (strength < 80) {
+            passwordStrength.className = 'progress-bar bg-warning';
+        } else {
+            passwordStrength.className = 'progress-bar bg-success';
+        }
+    });
+}
+
+// Password match validation
+function validatePasswordMatch() {
+    if (newPassword && confirmPassword) {
+        if (newPassword.value !== confirmPassword.value) {
+            confirmPassword.classList.add('is-invalid');
+            return false;
+        } else {
+            confirmPassword.classList.remove('is-invalid');
+            return true;
+        }
+    }
+    return true;
+}
+
+if (confirmPassword) {
+    confirmPassword.addEventListener('input', validatePasswordMatch);
+}
+
+// Form validation
+document.getElementById('passwordForm')?.addEventListener('submit', function(e) {
+    if (!validatePasswordMatch()) {
+        e.preventDefault();
+        return false;
+    }
+    
+    // Show loading state
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.disabled = true;
+    submitButton.innerHTML = `
+        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+        Updating...
+    `;
+});
+
+// Show success message if redirected from a successful update
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('updated') === 'true') {
+    showAlert('Account settings updated successfully!', 'success');
+    
+    // Remove the query parameter without refreshing the page
+    const url = new URL(window.location);
+    url.searchParams.delete('updated');
+    window.history.replaceState({}, '', url);
+}
+
+// Helper function to show alerts
+function showAlert(message, type = 'info') {
+    // Remove any existing alerts
+    const existingAlert = document.querySelector('.alert');
+    if (existingAlert) {
+        existingAlert.remove();
+    }
+    
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show mb-4`;
+    alertDiv.role = 'alert';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    
+    // Insert after the card header or at the top of the form
+    const cardHeader = document.querySelector('.card-header');
+    if (cardHeader) {
+        cardHeader.parentNode.insertBefore(alertDiv, cardHeader.nextSibling);
+    } else {
+        document.querySelector('.card-body').prepend(alertDiv);
+    }
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        const bsAlert = new bootstrap.Alert(alertDiv);
+        bsAlert.close();
+    }, 5000);
+}
+</script>

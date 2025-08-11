@@ -1,0 +1,162 @@
+<%- include('../partials/head', { 
+    title: 'All Posts - BlogApp',
+    description: 'Browse all blog posts on various topics.'
+}) %>
+
+<div class="container py-5">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title">All Posts</h1>
+                <% if (locals.user) { %>
+                    <a href="/posts/new" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> New Post
+                    </a>
+                <% } %>
+            </div>
+            
+            <!-- Search and Filter -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form action="/posts" method="GET" class="row g-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <input 
+                                    type="text" 
+                                    name="q" 
+                                    class="form-control" 
+                                    placeholder="Search posts..."
+                                    value="<%= typeof query !== 'undefined' ? query : '' %>"
+                                >
+                                <button class="btn btn-outline-secondary" type="submit">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select name="sort" class="form-select" onchange="this.form.submit()">
+                                <option value="-createdAt" <%= sort === '-createdAt' ? 'selected' : '' %>>Newest First</option>
+                                <option value="createdAt" <%= sort === 'createdAt' ? 'selected' : '' %>>Oldest First</option>
+                                <option value="-views" <%= sort === '-views' ? 'selected' : '' %>>Most Viewed</option>
+                                <option value="-likes" <%= sort === '-likes' ? 'selected' : '' %>>Most Liked</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Posts List -->
+            <% if (posts && posts.length > 0) { %>
+                <% posts.forEach(post => { %>
+                    <article class="card post-card mb-4">
+                        <% if (post.featuredImage) { %>
+                            <img src="<%= post.featuredImage %>" class="card-img-top" alt="<%= post.title %>">
+                        <% } %>
+                        <div class="card-body">
+                            <div class="post-meta mb-2">
+                                <span class="text-muted">
+                                    <i class="far fa-calendar-alt"></i> 
+                                    <%= new Date(post.createdAt).toLocaleDateString('en-US', { 
+                                        year: 'numeric', 
+                                        month: 'long', 
+                                        day: 'numeric' 
+                                    }) %>
+                                </span>
+                                <span class="mx-2">•</span>
+                                <span class="text-muted">
+                                    <i class="far fa-eye"></i> <%= post.views || 0 %> views
+                                </span>
+                                <span class="mx-2">•</span>
+                                <span class="text-muted">
+                                    <i class="far fa-comment"></i> <%= post.comments ? post.comments.length : 0 %> comments
+                                </span>
+                            </div>
+                            
+                            <h2 class="post-title">
+                                <a href="/posts/<%= post._id %>"><%= post.title %></a>
+                            </h2>
+                            
+                            <p class="post-excerpt">
+                                <%= post.content.length > 200 ? post.content.substring(0, 200) + '...' : post.content %>
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="post-tags">
+                                    <% if (post.tags && post.tags.length > 0) { %>
+                                        <% post.tags.slice(0, 3).forEach(tag => { %>
+                                            <a href="/tags/<%= tag.toLowerCase() %>" class="badge bg-light text-dark me-1">
+                                                #<%= tag %>
+                                            </a>
+                                        <% }); %>
+                                    <% } %>
+                                </div>
+                                
+                                <div class="post-actions">
+                                    <a href="/posts/<%= post._id %>#comments" class="btn btn-sm btn-outline-secondary me-2">
+                                        <i class="far fa-comment"> <%= post.comments ? post.comments.length : 0 %></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-danger like-btn" data-post-id="<%= post._id %>">
+                                        <i class="far fa-heart"></i> 
+                                        <span class="like-count"><%= post.likes ? post.likes.length : 0 %></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                <% }); %>
+                
+                <!-- Pagination -->
+                <% if (totalPages > 1) { %>
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <% if (currentPage > 1) { %>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=<%= currentPage - 1 %><%= query ? `&q=${query}` : '' %><%= sort ? `&sort=${sort}` : '' %>">
+                                        &laquo; Previous
+                                    </a>
+                                </li>
+                            <% } %>
+                            
+                            <% for (let i = 1; i <= totalPages; i++) { %>
+                                <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                                    <a class="page-link" href="?page=<%= i %><%= query ? `&q=${query}` : '' %><%= sort ? `&sort=${sort}` : '' %>">
+                                        <%= i %>
+                                    </a>
+                                </li>
+                            <% } %>
+                            
+                            <% if (currentPage < totalPages) { %>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=<%= currentPage + 1 %><%= query ? `&q=${query}` : '' %><%= sort ? `&sort=${sort}` : '' %>">
+                                        Next &raquo;
+                                    </a>
+                                </li>
+                            <% } %>
+                        </ul>
+                    </nav>
+                <% } %>
+                
+            <% } else { %>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No posts found. 
+                    <% if (locals.user) { %>
+                        <a href="/posts/new">Be the first to create one!</a>
+                    <% } else { %>
+                        <a href="/auth/register">Sign up</a> to create the first post!
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <%- include('../partials/sidebar') %>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/scripts', { 
+    scripts: ['/js/posts.js'] 
+}) %>

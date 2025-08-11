@@ -1,0 +1,292 @@
+<%- include('../partials/head', { 
+    title: 'Profile Settings',
+    scripts: ['/js/settings.js']
+}) %>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h1 class="h4 mb-0">
+                        <i class="fas fa-user-edit me-2"></i>Profile Settings
+                    </h1>
+                </div>
+                <div class="card-body">
+                    <form id="profileForm" action="/settings/profile" method="POST" enctype="multipart/form-data">
+                        <!-- Avatar Upload -->
+                        <div class="text-center mb-4">
+                            <div class="position-relative d-inline-block">
+                                <img id="avatarPreview" 
+                                     src="<%= user.avatar || '/images/default-avatar.png' %>" 
+                                     class="rounded-circle img-thumbnail" 
+                                     alt="<%= user.username %>" 
+                                     style="width: 150px; height: 150px; object-fit: cover;">
+                                <label for="avatar" class="btn btn-sm btn-outline-primary position-absolute bottom-0 end-0 rounded-circle" 
+                                       style="width: 36px; height: 36px; line-height: 24px; cursor: pointer;"
+                                       data-bs-toggle="tooltip" 
+                                       title="Change avatar">
+                                    <i class="fas fa-camera"></i>
+                                </label>
+                                <input type="file" 
+                                       id="avatar" 
+                                       name="avatar" 
+                                       accept="image/*" 
+                                       class="d-none" 
+                                       onchange="previewImage(this, 'avatarPreview')">
+                            </div>
+                            <div class="form-text mt-2">Click on the camera icon to change your avatar</div>
+                            <% if (user.avatar) { %>
+                                <div class="form-check d-inline-block mt-2">
+                                    <input class="form-check-input" type="checkbox" id="removeAvatar" name="removeAvatar">
+                                    <label class="form-check-label" for="removeAvatar">
+                                        Remove avatar
+                                    </label>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Basic Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="name" 
+                                       name="name" 
+                                       value="<%= user.name || '' %>" 
+                                       placeholder="Your full name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="username" class="form-label">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">@</span>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="username" 
+                                           name="username" 
+                                           value="<%= user.username %>" 
+                                           required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   id="email" 
+                                   name="email" 
+                                   value="<%= user.email %>" 
+                                   required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="bio" class="form-label">Bio</label>
+                            <textarea class="form-control" 
+                                      id="bio" 
+                                      name="bio" 
+                                      rows="3" 
+                                      placeholder="Tell us about yourself..."><%= user.bio || '' %></textarea>
+                            <div class="form-text">A short bio about yourself. Max 200 characters.</div>
+                        </div>
+
+                        <!-- Social Media Links -->
+                        <h5 class="border-bottom pb-2 mb-3">
+                            <i class="fas fa-share-alt me-2"></i>Social Media
+                        </h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-globe"></i>
+                                    </span>
+                                    <input type="url" 
+                                           class="form-control" 
+                                           id="website" 
+                                           name="website" 
+                                           value="<%= user.website || '' %>" 
+                                           placeholder="Website URL">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fab fa-github"></i>
+                                    </span>
+                                    <span class="input-group-text">github.com/</span>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="github" 
+                                           name="github" 
+                                           value="<%= user.github || '' %>" 
+                                           placeholder="username">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fab fa-twitter"></i>
+                                    </span>
+                                    <span class="input-group-text">twitter.com/</span>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="twitter" 
+                                           name="twitter" 
+                                           value="<%= user.twitter || '' %>" 
+                                           placeholder="username">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fab fa-linkedin-in"></i>
+                                    </span>
+                                    <span class="input-group-text">linkedin.com/in/</span>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="linkedin" 
+                                           name="linkedin" 
+                                           value="<%= user.linkedin || '' %>" 
+                                           placeholder="username">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <h5 class="border-bottom pb-2 mb-3">
+                            <i class="fas fa-map-marker-alt me-2"></i>Location
+                        </h5>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="location" class="form-label">Location</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="location" 
+                                       name="location" 
+                                       value="<%= user.location || '' %>" 
+                                       placeholder="City, Country">
+                            </div>
+                        </div>
+
+                        <!-- Save Button -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="/<%= user.username %>" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Back to Profile
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="far fa-save me-1"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/scripts') %>
+
+<script>
+// Initialize tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl);
+});
+
+// Preview image before upload
+function previewImage(input, previewId) {
+    const preview = document.getElementById(previewId);
+    const file = input.files[0];
+    const reader = new FileReader();
+    
+    reader.onloadend = function() {
+        preview.src = reader.result;
+    };
+    
+    if (file) {
+        reader.readAsDataURL(file);
+    } else {
+        preview.src = "";
+    }
+}
+
+// Form validation
+document.getElementById('profileForm').addEventListener('submit', function(e) {
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const bio = document.getElementById('bio').value.trim();
+    
+    // Basic validation
+    if (!username) {
+        e.preventDefault();
+        showAlert('Username is required', 'danger');
+        return;
+    }
+    
+    if (!email) {
+        e.preventDefault();
+        showAlert('Email is required', 'danger');
+        return;
+    }
+    
+    if (bio.length > 200) {
+        e.preventDefault();
+        showAlert('Bio cannot exceed 200 characters', 'danger');
+        return;
+    }
+    
+    // Show loading state
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.innerHTML;
+    submitButton.disabled = true;
+    submitButton.innerHTML = `
+        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+        Saving...
+    `;
+});
+
+// Helper function to show alerts
+function showAlert(message, type = 'info') {
+    // Remove any existing alerts
+    const existingAlert = document.querySelector('.alert');
+    if (existingAlert) {
+        existingAlert.remove();
+    }
+    
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show mb-4`;
+    alertDiv.role = 'alert';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    
+    // Insert after the card header or at the top of the form
+    const cardHeader = document.querySelector('.card-header');
+    if (cardHeader) {
+        cardHeader.parentNode.insertBefore(alertDiv, cardHeader.nextSibling);
+    } else {
+        document.querySelector('.card-body').prepend(alertDiv);
+    }
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        const bsAlert = new bootstrap.Alert(alertDiv);
+        bsAlert.close();
+    }, 5000);
+}
+
+// Show success message if redirected from a successful update
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('updated') === 'true') {
+    showAlert('Profile updated successfully!', 'success');
+    
+    // Remove the query parameter without refreshing the page
+    const url = new URL(window.location);
+    url.searchParams.delete('updated');
+    window.history.replaceState({}, '', url);
+}
+</script>

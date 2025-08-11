@@ -1,0 +1,85 @@
+<%- include('../partials/head', { title: 'Login - BlogApp' }) %>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Sign in to your account to continue</p>
+        </div>
+        
+        <form action="/auth/login" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    class="form-control <%= errors && errors.find(e => e.param === 'email') ? 'is-invalid' : '' %>" 
+                    value="<%= typeof email !== 'undefined' ? email : '' %>" 
+                    required
+                >
+                <% if (errors && errors.find(e => e.param === 'email')) { %>
+                    <div class="invalid-feedback">
+                        <%= errors.find(e => e.param === 'email').msg %>
+                    </div>
+                <% } %>
+            </div>
+            
+            <div class="form-group">
+                <div class="d-flex justify-content-between align-items-center">
+                    <label for="password" class="form-label">Password</label>
+                    <a href="/auth/forgot-password" class="forgot-password">Forgot password?</a>
+                </div>
+                <div class="input-group">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-control <%= errors && errors.find(e => e.param === 'password') ? 'is-invalid' : '' %>" 
+                        required
+                    >
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-secondary toggle-password" type="button">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <% if (errors && errors.find(e => e.param === 'password')) { %>
+                        <div class="invalid-feedback">
+                            <%= errors.find(e => e.param === 'password').msg %>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+            
+            <div class="form-group form-check">
+                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                <label class="form-check-label" for="remember">Remember me</label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+            
+            <div class="text-center mt-3">
+                <p class="mb-0">Don't have an account? <a href="/auth/register">Sign up</a></p>
+            </div>
+        </form>
+        
+        <div class="auth-divider">
+            <span>or continue with</span>
+        </div>
+        
+        <div class="social-login">
+            <a href="/auth/google" class="btn btn-outline-danger btn-social">
+                <i class="fab fa-google"></i> Google
+            </a>
+            <a href="/auth/github" class="btn btn-outline-dark btn-social">
+                <i class="fab fa-github"></i> GitHub
+            </a>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/scripts', { 
+    scripts: ['/js/auth.js'] 
+}) %>
